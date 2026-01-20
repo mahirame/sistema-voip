@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SGP - Sistema de Gestão de Portabilidade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+
+    <nav class="bg-blue-900 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <svg class="w-8 h-8 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path></svg>
+                    <span class="font-bold text-xl tracking-wide">INET <span class="font-light text-blue-200">| VOIP Manager</span></span>
+                </div>
+                <div class="text-sm text-blue-200 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-green-400"></span>
+                    Ambiente Comercial
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <div class="mb-8 flex justify-between items-end">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-800">Gestão de Numeração</h1>
+                <p class="text-sm text-slate-500 mt-1">Gerencie o estoque e atribuição de linhas VOIP.</p>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6 mb-8">
+            <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4 flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                Entrada de Estoque
+            </h2>
+            <div class="flex gap-4 items-end">
+                <div class="flex-1">
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Número da Linha</label>
+                    <input type="text" id="inputNumero" placeholder="(00) 0000-0000" 
+                           class="w-full border-slate-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border">
+                </div>
+                <button onclick="cadastrar()" 
+                        class="bg-blue-700 hover:bg-blue-800 text-white px-6 py-2 rounded-md text-sm font-medium shadow-sm transition-colors flex items-center gap-2 h-10">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    Registrar Número
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+                <h3 class="font-semibold text-slate-700">Inventário de Linhas</h3>
+                <span id="contador" class="text-xs bg-white border border-slate-200 px-2 py-1 rounded text-slate-500">Carregando...</span>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200">
+                    <thead class="bg-slate-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">ID</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Número</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Cliente (IXC)</th>
+                            <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-corpo" class="bg-white divide-y divide-slate-200">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div id="modalVenda" class="fixed inset-0 bg-slate-900/50 hidden flex items-center justify-center z-50 backdrop-blur-sm">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md overflow-hidden">
+            <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="font-semibold text-slate-800">Atribuir Cliente</h3>
+                <button onclick="fecharModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+            </div>
+            
+            <div class="p-6 space-y-4">
+                <div class="bg-blue-50 p-3 rounded border border-blue-100">
+                    <p class="text-xs text-blue-600 font-bold uppercase mb-1">Linha Selecionada</p>
+                    <p id="numeroSelecionado" class="text-lg font-mono font-bold text-blue-900 tracking-wide">...</p>
+                </div>
+                
+                <input type="hidden" id="idVenda">
+                
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">ID Cliente (IXC)</label>
+                    <input type="number" id="ixcCliente" class="w-full border-slate-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Número do Contrato</label>
+                    <input type="number" id="ixcContrato" class="w-full border-slate-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border">
+                </div>
+            </div>
+
+            <div class="bg-slate-50 px-6 py-3 flex justify-end gap-3 border-t border-slate-100">
+                <button onclick="fecharModal()" class="px-4 py-2 text-sm text-slate-600 hover:text-slate-800 font-medium">Cancelar</button>
+                <button onclick="confirmarVenda()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium shadow-sm">Confirmar Venda</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Função para carregar a lista ao abrir a tela
+        async function carregarLista() {
+            try {
+                const res = await fetch('/api/numeros');
+                const lista = await res.json();
+                
+                const tbody = document.getElementById('tabela-corpo');
+                const contador = document.getElementById('contador');
+                
+                tbody.innerHTML = '';
+                contador.innerText = `${lista.length} registros`;
+
+                lista.forEach(n => {
+                    // Definição de Cores das Badges (Pílulas de Status)
+                    let statusClass = '';
+                    let statusLabel = '';
+                    let botao = '';
+
+                    switch(n.status) {
+                        case 'disponivel':
+                            statusClass = 'bg-green-100 text-green-800 border-green-200';
+                            statusLabel = 'Disponível';
+                            botao = `<button onclick="abrirModal(${n.id}, '${n.numero}')" class="text-blue-600 hover:text-blue-900 font-medium text-xs border border-blue-200 rounded px-2 py-1 hover:bg-blue-50 transition-colors">Vender</button>`;
+                            break;
+                        case 'aguardando_config':
+                            statusClass = 'bg-amber-100 text-amber-800 border-amber-200';
+                            statusLabel = 'Aguardando Configuração';
+                            botao = `<span class="text-slate-400 text-xs italic">Processando...</span>`;
+                            break;
+                        default:
+                            statusClass = 'bg-slate-100 text-slate-800';
+                            statusLabel = n.status;
+                    }
+
+                    const tr = `
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">#${n.id}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900 font-mono">${n.numero}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full border ${statusClass}">
+                                    ${statusLabel}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                                ${n.ixc_cliente_id ? `<span class="font-mono text-xs text-slate-400">COD:</span> ${n.ixc_cliente_id}` : '-'}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                ${botao}
+                            </td>
+                        </tr>
+                    `;
+                    tbody.innerHTML += tr;
+                });
+            } catch (erro) {
+                console.error('Erro ao carregar:', erro);
+                alert('Erro de conexão com o servidor.');
+            }
+        }
+
+        // Função de Cadastro
+        async function cadastrar() {
+            const input = document.getElementById('inputNumero');
+            const numero = input.value;
+
+            if(!numero) return alert('Por favor, digite um número.');
+
+            try {
+                const res = await fetch('/api/numeros', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ numero })
+                });
+
+                if(res.ok) {
+                    input.value = '';
+                    carregarLista();
+                } else {
+                    const erro = await res.json();
+                    alert('Erro: ' + erro.erro);
+                }
+            } catch (e) {
+                alert('Erro ao conectar com servidor');
+            }
+        }
+
+        // Funções do Modal
+        function abrirModal(id, numero) {
+            document.getElementById('idVenda').value = id;
+            document.getElementById('numeroSelecionado').innerText = numero;
+            document.getElementById('modalVenda').classList.remove('hidden');
+        }
+
+        function fecharModal() {
+            document.getElementById('modalVenda').classList.add('hidden');
+        }
+
+        async function confirmarVenda() {
+            const id = document.getElementById('idVenda').value;
+            const ixc_cliente = document.getElementById('ixcCliente').value;
+            const ixc_contrato = document.getElementById('ixcContrato').value;
+
+            if(!ixc_cliente || !ixc_contrato) return alert("Preencha os dados do cliente!");
+
+            const res = await fetch('/api/numeros/vender', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id, ixc_cliente, ixc_contrato })
+            });
+
+            if(res.ok) {
+                fecharModal();
+                carregarLista();
+            } else {
+                alert('Erro ao processar venda');
+            }
+        }
+
+        // Iniciar
+        carregarLista();
+    </script>
+</body>
+</html>
