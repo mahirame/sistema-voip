@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SGP - Comercial INET</title>
+    <title>INET | Comercial Telefonia</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style> body { font-family: 'Inter', sans-serif; } </style>
@@ -16,11 +16,10 @@
                 <img src="/logo.png" alt="INET Telecom" class="h-10 w-auto object-contain">
                 <div class="hidden md:block h-8 w-px bg-slate-700"></div>
                 <div class="hidden md:block">
-                    <p class="text-white text-sm font-bold leading-tight">Módulo Comercial</p>
-                    <p class="text-slate-400 text-[10px] tracking-wide uppercase">Gestão de Numeração</p>
+                    <p class="text-white text-sm font-bold leading-tight">Central de Telefonia</p>
+                    <p class="text-slate-400 text-[10px] tracking-wide uppercase">Vendas e Reservas</p>
                 </div>
             </div>
-
             <div class="flex items-center gap-4">
                 <div class="text-right hidden sm:block">
                     <p class="text-white text-sm font-bold" id="nomeUsuario">...</p>
@@ -29,7 +28,7 @@
                         <p class="text-[10px] text-slate-400 uppercase">Online</p>
                     </div>
                 </div>
-                <button onclick="logout()" class="bg-slate-800 hover:bg-red-600/90 text-slate-400 hover:text-white p-2.5 rounded-lg transition-all border border-slate-700 hover:border-red-500 group" title="Sair">
+                <button onclick="logout()" class="bg-slate-800 hover:bg-red-600/90 text-slate-400 hover:text-white p-2.5 rounded-lg transition-all border border-slate-700 hover:border-red-500 group">
                     <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                 </button>
             </div>
@@ -37,50 +36,42 @@
     </nav>
 
     <main class="flex-grow max-w-7xl mx-auto px-6 py-8 w-full">
-        
         <div class="flex flex-col md:flex-row justify-between items-end gap-4 mb-8">
             <div>
-                <h2 class="text-3xl font-bold text-slate-800 tracking-tight">Números VoIP</h2>
-                <p class="text-slate-500 mt-1">Disponibilidade em tempo real.</p>
+                <h2 class="text-3xl font-bold text-slate-800 tracking-tight">Inventário de Linhas</h2>
+                <p class="text-slate-500 mt-1">Gestão de números fixos disponíveis.</p>
             </div>
-            
             <button onclick="document.getElementById('modalAdd').classList.remove('hidden')" class="bg-[#4ade80] hover:bg-[#22c55e] text-slate-900 px-6 py-3 rounded-lg shadow-lg hover:shadow-green-500/20 transition-all flex items-center gap-2 font-bold tracking-wide transform hover:-translate-y-0.5">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                Adicionar Número
+                Nova Linha
             </button>
         </div>
 
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-8 flex flex-col md:flex-row gap-4 items-center">
             <div class="flex-grow relative w-full">
                 <svg class="w-5 h-5 absolute left-3 top-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                <input type="text" id="filtro" placeholder="Pesquisar número, cidade ou cliente..." class="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all">
+                <input type="text" id="filtro" placeholder="Pesquisar número ou cliente..." class="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-green-500 outline-none transition-all">
             </div>
-            <select id="filtroStatus" class="bg-slate-50 border border-slate-200 text-slate-700 rounded-lg p-3 focus:ring-green-500 focus:border-green-500 outline-none cursor-pointer font-medium">
+            <select id="filtroStatus" class="bg-slate-50 border border-slate-200 text-slate-700 rounded-lg p-3 focus:ring-green-500 outline-none cursor-pointer font-medium">
                 <option value="todos">Todos os Status</option>
-                <option value="disponivel">🟢 Apenas Disponíveis</option>
-                <option value="vendido">🔴 Apenas Vendidos</option>
+                <option value="disponivel">🟢 Disponíveis</option>
+                <option value="vendido">🔴 Vendidos</option>
             </select>
         </div>
 
-        <div id="lista-numeros" class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-6">
-            <div class="col-span-full text-center py-12 text-slate-400 animate-pulse">Carregando inventário...</div>
-        </div>
+        <div id="lista-numeros" class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-6"></div>
     </main>
 
     <div id="modalAdd" class="fixed inset-0 bg-slate-900/80 hidden flex items-center justify-center backdrop-blur-sm z-50">
         <div class="bg-white rounded-xl shadow-2xl w-full max-w-md p-6">
             <div class="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
-                <h3 class="font-bold text-xl text-slate-800">Novo Número</h3>
-                <button onclick="document.getElementById('modalAdd').classList.add('hidden')" class="text-slate-400 hover:text-red-500 text-2xl font-light">×</button>
+                <h3 class="font-bold text-xl text-slate-800">Nova Linha Fixa</h3>
+                <button onclick="document.getElementById('modalAdd').classList.add('hidden')" class="text-slate-400 hover:text-red-500 text-2xl">×</button>
             </div>
             <form id="formAdd" class="space-y-4">
                 <div>
                     <label class="text-xs font-bold text-slate-500 uppercase">Número</label>
                     <input type="text" id="novoNumero" class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-green-500 outline-none mt-1" placeholder="Ex: (33) 3000-0000" required>
-                </div>
-                <div>
-                    <label class="text-xs font-bold text-slate-500 uppercase">Cidade / POP</label>
-                    <input type="text" id="novaCidade" class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-green-500 outline-none mt-1" placeholder="Ex: Teófilo Otoni" required>
                 </div>
                 <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-lg mt-2">Salvar Registro</button>
             </form>
@@ -89,24 +80,43 @@
 
     <div id="modalVenda" class="fixed inset-0 bg-slate-900/80 hidden flex items-center justify-center backdrop-blur-sm z-50">
         <div class="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 border-t-8 border-[#4ade80]">
-            <h3 class="font-bold text-xl text-slate-800 mb-1">Vender Número</h3>
+            <h3 class="font-bold text-xl text-slate-800 mb-1">Vender Linha</h3>
             <p class="text-slate-500 text-sm mb-6">Vinculando: <span id="numVenda" class="font-mono font-bold text-green-600 text-lg">...</span></p>
             
             <form id="formVenda" class="space-y-5">
                 <input type="hidden" id="idVenda">
+                
+                <div class="flex gap-4 mb-2">
+                    <label class="flex items-center gap-2 cursor-pointer border p-3 rounded-lg w-1/2 hover:bg-slate-50 has-[:checked]:border-green-500 has-[:checked]:bg-green-50">
+                        <input type="radio" name="tipoVenda" value="novo" checked onchange="togglePortabilidade()" class="accent-green-600 w-4 h-4">
+                        <span class="text-sm font-bold text-slate-700">Número Novo</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer border p-3 rounded-lg w-1/2 hover:bg-slate-50 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+                        <input type="radio" name="tipoVenda" value="portabilidade" onchange="togglePortabilidade()" class="accent-blue-600 w-4 h-4">
+                        <span class="text-sm font-bold text-slate-700">Portabilidade</span>
+                    </label>
+                </div>
+
+                <div id="divData" class="hidden animate-fade-in">
+                    <label class="text-xs font-bold text-blue-600 uppercase">Data da Janela de Corte</label>
+                    <input type="date" id="dataPortabilidade" class="w-full border border-blue-200 bg-blue-50 text-blue-800 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none mt-1 font-bold">
+                    <p class="text-[10px] text-slate-400 mt-1">O número só será liberado para o suporte nesta data.</p>
+                </div>
+
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="text-xs font-bold text-slate-500 uppercase">ID Cliente (IXC)</label>
-                        <input type="number" id="ixcId" class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-green-500 outline-none mt-1" placeholder="1234" required>
+                        <input type="number" id="ixcId" class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-green-500 outline-none mt-1" required>
                     </div>
                     <div>
                         <label class="text-xs font-bold text-slate-500 uppercase">Contrato</label>
-                        <input type="number" id="ixcContrato" class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-green-500 outline-none mt-1" placeholder="8800">
+                        <input type="number" id="ixcContrato" class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-green-500 outline-none mt-1">
                     </div>
                 </div>
+
                 <div class="flex gap-3 pt-2">
                     <button type="button" onclick="document.getElementById('modalVenda').classList.add('hidden')" class="flex-1 text-slate-500 hover:text-slate-800 font-medium">Cancelar</button>
-                    <button type="submit" class="flex-[2] bg-[#4ade80] hover:bg-[#22c55e] text-slate-900 font-bold py-3 rounded-lg shadow-md">Confirmar Venda</button>
+                    <button type="submit" class="flex-[2] bg-[#4ade80] hover:bg-[#22c55e] text-slate-900 font-bold py-3 rounded-lg shadow-md">Confirmar</button>
                 </div>
             </form>
         </div>
@@ -115,22 +125,26 @@
     <script>
         const token = localStorage.getItem('token_inet');
         if (!token) window.location.href = '/login.html';
-        
         const usuario = JSON.parse(localStorage.getItem('usuario_inet') || '{}');
         document.getElementById('nomeUsuario').innerText = usuario.nome || 'Colaborador';
+        function logout() { localStorage.removeItem('token_inet'); window.location.href = '/login.html'; }
 
-        function logout() {
-            localStorage.removeItem('token_inet');
-            window.location.href = '/login.html';
+        function togglePortabilidade() {
+            const isPort = document.querySelector('input[name="tipoVenda"]:checked').value === 'portabilidade';
+            const div = document.getElementById('divData');
+            const inputData = document.getElementById('dataPortabilidade');
+            if(isPort) {
+                div.classList.remove('hidden');
+                inputData.required = true;
+            } else {
+                div.classList.add('hidden');
+                inputData.required = false;
+            }
         }
 
         let cache = [];
         async function carregar() {
-            try {
-                const res = await fetch('/api/numeros');
-                cache = await res.json();
-                render(cache);
-            } catch (e) { console.error(e); }
+            try { const res = await fetch('/api/numeros'); cache = await res.json(); render(cache); } catch (e) { console.error(e); }
         }
 
         function render(lista) {
@@ -140,15 +154,12 @@
             grid.innerHTML = '';
 
             const dados = lista.filter(n => {
-                const texto = n.numero.includes(busca) || n.cidade.toLowerCase().includes(busca) || (n.ixc_cliente_id && n.ixc_cliente_id.toString().includes(busca));
+                const texto = n.numero.includes(busca) || (n.ixc_cliente_id && n.ixc_cliente_id.toString().includes(busca));
                 const st = status === 'todos' ? true : (status === 'disponivel' ? n.status === 'disponivel' : n.status !== 'disponivel');
                 return texto && st;
             });
 
-            if(!dados.length) {
-                grid.innerHTML = '<div class="col-span-full text-center text-slate-400 py-10 bg-slate-100 rounded-lg border border-dashed border-slate-300">Nenhum resultado encontrado.</div>';
-                return;
-            }
+            if(!dados.length) { grid.innerHTML = '<div class="col-span-full text-center text-slate-400 py-10 bg-slate-100 rounded-lg border border-dashed border-slate-300">Nenhum resultado.</div>'; return; }
 
             dados.forEach(n => {
                 const livre = n.status === 'disponivel';
@@ -156,20 +167,16 @@
                     <div class="bg-white rounded-xl shadow-sm border ${livre ? 'border-slate-200' : 'border-slate-200 bg-slate-50 opacity-90'} p-5 hover:shadow-md transition-all group relative">
                         <div class="flex justify-between items-start mb-4">
                             <span class="text-[10px] font-bold px-2 py-1 rounded border ${livre ? 'bg-green-100 text-green-700 border-green-200' : 'bg-blue-100 text-blue-700 border-blue-200'}">
-                                ${livre ? 'DISPONÍVEL' : (n.status === 'aguardando_config' ? 'ATIVANDO' : 'ATIVO')}
+                                ${livre ? 'DISPONÍVEL' : (n.status === 'aguardando_config' ? 'PENDENTE' : 'ATIVO')}
                             </span>
-                            <span class="text-xs text-slate-400 font-medium">${n.cidade}</span>
                         </div>
                         <h3 class="text-2xl font-mono font-bold text-slate-800 mb-6 tracking-tight">${n.numero}</h3>
-                        
                         ${livre ? `
-                            <button onclick="abrirVenda(${n.id}, '${n.numero}')" class="w-full py-2.5 rounded-lg border-2 border-[#4ade80] text-green-700 font-bold hover:bg-[#4ade80] hover:text-slate-900 transition-colors flex justify-center items-center gap-2 text-sm">
-                                Vender Número
-                            </button>
+                            <button onclick="abrirVenda(${n.id}, '${n.numero}')" class="w-full py-2.5 rounded-lg border-2 border-[#4ade80] text-green-700 font-bold hover:bg-[#4ade80] hover:text-slate-900 transition-colors flex justify-center items-center gap-2 text-sm">Vender Linha</button>
                         ` : `
                             <div class="text-xs text-slate-600 bg-white p-3 rounded border border-slate-200 shadow-sm">
                                 <p class="flex justify-between"><span>Cliente:</span> <strong class="font-mono">${n.ixc_cliente_id}</strong></p>
-                                <p class="flex justify-between mt-1"><span>Contrato:</span> <strong class="font-mono">${n.ixc_contrato_id || '-'}</strong></p>
+                                ${n.tipo_venda === 'portabilidade' ? `<p class="flex justify-between mt-1 text-blue-600"><span>Portab.:</span> <strong>${new Date(n.data_liberacao).toLocaleDateString()}</strong></p>` : ''}
                             </div>
                         `}
                     </div>
@@ -183,37 +190,31 @@
         
         document.getElementById('formAdd').onsubmit = async (e) => {
             e.preventDefault();
-            await fetch('/api/numeros', {
-                method:'POST', headers:{'Content-Type':'application/json'},
-                body: JSON.stringify({
-                    numero: document.getElementById('novoNumero').value,
-                    cidade: document.getElementById('novaCidade').value
-                })
-            });
+            await fetch('/api/numeros', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ numero: document.getElementById('novoNumero').value }) });
             document.getElementById('modalAdd').classList.add('hidden');
             carregar();
         };
 
-        function abrirVenda(id, num) {
-            document.getElementById('idVenda').value = id;
-            document.getElementById('numVenda').innerText = num;
-            document.getElementById('modalVenda').classList.remove('hidden');
-        }
-
+        function abrirVenda(id, num) { document.getElementById('idVenda').value = id; document.getElementById('numVenda').innerText = num; document.getElementById('modalVenda').classList.remove('hidden'); }
+        
         document.getElementById('formVenda').onsubmit = async (e) => {
             e.preventDefault();
-            await fetch('/api/numeros/vender', {
-                method:'PUT', headers:{'Content-Type':'application/json'},
-                body: JSON.stringify({
-                    id: document.getElementById('idVenda').value,
-                    cliente_id: document.getElementById('ixcId').value,
-                    contrato_id: document.getElementById('ixcContrato').value
-                })
+            const tipo = document.querySelector('input[name="tipoVenda"]:checked').value;
+            const data = document.getElementById('dataPortabilidade').value;
+            
+            await fetch('/api/numeros/vender', { 
+                method:'PUT', headers:{'Content-Type':'application/json'}, 
+                body: JSON.stringify({ 
+                    id: document.getElementById('idVenda').value, 
+                    cliente_id: document.getElementById('ixcId').value, 
+                    contrato_id: document.getElementById('ixcContrato').value,
+                    tipo: tipo,
+                    data_liberacao: tipo === 'portabilidade' ? data : null
+                }) 
             });
             document.getElementById('modalVenda').classList.add('hidden');
             carregar();
         };
-
         carregar();
     </script>
 </body>

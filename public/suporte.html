@@ -3,190 +3,267 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SGP - Painel Técnico</title>
+    <title>INET | NOC Telefonia</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <style>body { font-family: 'Inter', sans-serif; }</style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .bg-tech-dark {
+            background-color: #0f172a;
+            background-image: radial-gradient(#1e3a8a 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+    </style>
 </head>
-<body class="bg-slate-900 min-h-screen text-slate-100">
+<body class="bg-tech-dark min-h-screen text-slate-300">
 
-    <nav class="bg-slate-950 shadow-md border-b border-slate-800">
-        <div class="flex items-center gap-4">
-            <div class="text-right hidden sm:block">
-                <p class="text-[10px] text-slate-500 uppercase font-bold tracking-widest">Operador</p>
-                <p class="text-sm font-mono text-cyan-400" id="nomeUsuario">...</p>
+    <nav class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-6">
+                <img src="/logo.png" alt="INET Telecom" class="h-8 w-auto">
+                <div class="hidden md:block h-6 w-px bg-slate-700"></div>
+                <div>
+                    <p class="text-white text-sm font-bold leading-none">Central de Telefonia</p>
+                    <p class="text-green-500 text-[10px] tracking-widest uppercase font-bold mt-1">NOC / Operações</p>
+                </div>
             </div>
-
-            <button onclick="logout()" class="bg-slate-800 hover:bg-red-900/30 text-slate-400 hover:text-red-400 border border-slate-700 hover:border-red-900/50 p-2 rounded transition-all" title="Encerrar Turno">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-            </button>
+            <div class="flex items-center gap-4">
+                <p class="text-white text-sm font-bold hidden sm:block" id="nomeUsuario">...</p>
+                <button onclick="logout()" class="bg-slate-800 hover:bg-red-900/30 text-slate-400 hover:text-red-400 p-2 rounded-lg border border-slate-700 transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                </button>
+            </div>
         </div>
     </nav>
 
-    <main class="max-w-6xl mx-auto px-4 py-8">
-        <header class="mb-8 flex justify-between items-end border-b border-slate-800 pb-4">
-            <div>
-                <h1 class="text-2xl font-semibold text-white">Fila de Configuração</h1>
-                <p class="text-slate-400 text-sm mt-1">Gerenciamento de ativações VOIP pendentes.</p>
-            </div>
-            <div class="bg-slate-800 px-4 py-2 rounded-md border border-slate-700">
-                <span class="text-slate-400 text-xs uppercase tracking-wider font-bold">Pendentes</span>
-                <span id="contador" class="ml-2 text-white font-mono font-bold">0</span>
-            </div>
-        </header>
+    <main class="max-w-7xl mx-auto px-6 py-8">
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="lista-cards">
-            <div class="col-span-3 text-center py-12 text-slate-500 bg-slate-800/50 rounded-lg border border-dashed border-slate-700">
-                Carregando dados...
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-slate-800/80 border-l-4 border-red-500 p-5 rounded-xl shadow-lg relative overflow-hidden">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-bold text-red-400 uppercase tracking-wider mb-1">Incidentes Abertos</p>
+                        <h3 class="text-3xl font-mono font-bold text-white" id="kpiManutencao">0</h3>
+                    </div>
+                    <div class="p-3 bg-red-500/10 rounded-lg text-red-500">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-800/80 border-l-4 border-amber-500 p-5 rounded-xl shadow-lg relative overflow-hidden">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-1">Fila de Ativação</p>
+                        <h3 class="text-3xl font-mono font-bold text-white" id="kpiFila">0</h3>
+                    </div>
+                    <div class="p-3 bg-amber-500/10 rounded-lg text-amber-500">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-800/80 border-l-4 border-green-500 p-5 rounded-xl shadow-lg relative overflow-hidden">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-bold text-green-400 uppercase tracking-wider mb-1">Rede Operacional</p>
+                        <h3 class="text-3xl font-mono font-bold text-white" id="kpiAtivos">0</h3>
+                    </div>
+                    <div class="p-3 bg-green-500/10 rounded-lg text-green-500">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                </div>
             </div>
         </div>
-    </main>
-
-    <div id="modalCheck" class="fixed inset-0 bg-black/70 hidden flex items-center justify-center backdrop-blur-sm z-50">
-        <div class="bg-slate-900 border border-slate-700 p-0 rounded-lg w-full max-w-lg shadow-2xl overflow-hidden">
-            <div class="bg-slate-950 px-6 py-4 border-b border-slate-800 flex justify-between items-center">
-                <h3 class="text-lg font-medium text-white">Finalizar Configuração</h3>
-                <button onclick="fecharModal()" class="text-slate-500 hover:text-white transition-colors">✕</button>
+        
+        <div class="bg-slate-800 p-4 rounded-xl shadow-lg border border-slate-700 mb-8 flex flex-col md:flex-row gap-4 items-center">
+            <div class="flex-grow w-full relative">
+                <svg class="w-5 h-5 absolute left-3 top-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <input type="text" id="campoBusca" placeholder="Pesquisar número, cliente ou cidade..." class="w-full bg-slate-900 border border-slate-600 rounded-lg pl-10 pr-4 py-3 text-white focus:ring-2 focus:ring-green-500 outline-none transition-all placeholder-slate-500">
             </div>
             
-            <div class="p-6">
-                <div class="flex items-center justify-between mb-6 bg-slate-800 p-3 rounded border border-slate-700">
-                    <span class="text-slate-400 text-xs uppercase font-bold">Linha Alvo</span>
-                    <span id="numAlvo" class="text-cyan-400 font-mono text-lg font-bold">...</span>
-                </div>
-                
-                <input type="hidden" id="idAlvo">
-                
-                <div class="mb-6">
-                    <label class="block text-xs font-medium text-slate-300 mb-2 uppercase tracking-wide">Protocolo de Finalização</label>
-                    <textarea id="protocolo" 
-                        class="w-full bg-slate-950 border border-slate-700 rounded-md p-3 text-slate-300 text-sm h-32 focus:ring-1 focus:ring-cyan-500 focus:border-cyan-500 outline-none resize-none transition-all" 
-                        placeholder="Ex: Realizados os testes. Cliente ciente do pleno funcionamento.&#10;&#10;Protocolo de testes: INET123456789"></textarea>
-                    <p class="text-xs text-slate-500 mt-2 text-right">Este registro ficará salvo no histórico da linha.</p>
-                </div>
-                
-                <div class="flex justify-end gap-3 pt-4 border-t border-slate-800">
-                    <button onclick="fecharModal()" class="px-4 py-2 text-sm text-slate-400 hover:text-white transition-colors font-medium">Cancelar</button>
-                    <button onclick="confirmar()" class="bg-cyan-700 hover:bg-cyan-600 text-white px-6 py-2 rounded text-sm font-medium shadow-lg shadow-cyan-900/20 transition-all flex items-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                        Concluir Configuração
-                    </button>
-                </div>
+            <div class="w-full md:w-auto flex gap-2">
+                <select id="filtroStatus" class="bg-slate-900 border border-slate-600 text-white text-sm rounded-lg focus:ring-green-500 focus:border-green-500 block p-3 outline-none cursor-pointer">
+                    <option value="todos">Todos os Status</option>
+                    <option value="manutencao">🚨 Apenas Incidentes</option>
+                    <option value="aguardando_config">⚡ Apenas Fila</option>
+                    <option value="ativo">✅ Apenas Ativos</option>
+                </select>
+                <button onclick="carregarGeral()" class="bg-slate-700 hover:bg-slate-600 text-white p-3 rounded-lg transition-colors border border-slate-600" title="Atualizar">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="lista-cards"></div>
+    </main>
+
+    <div id="modalProblema" class="fixed inset-0 bg-black/80 hidden flex items-center justify-center z-50 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-red-500/30 rounded-xl w-full max-w-md p-6 shadow-2xl">
+            <h3 class="text-red-500 font-bold text-xl mb-4">Reportar Incidente</h3>
+            <p class="text-slate-400 text-sm mb-4">A linha <strong id="numProb" class="text-white">...</strong> ficará indisponível.</p>
+            <input type="hidden" id="idProb">
+            <textarea id="motivoProb" class="w-full bg-slate-950 border border-slate-700 rounded p-3 text-white mb-6 h-24 focus:border-red-500 outline-none" placeholder="Descreva o motivo técnico..."></textarea>
+            <div class="flex justify-end gap-3">
+                <button onclick="document.getElementById('modalProblema').classList.add('hidden')" class="text-slate-500 hover:text-white">Cancelar</button>
+                <button onclick="confirmarProblema()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded font-bold">Bloquear Linha</button>
             </div>
         </div>
     </div>
 
+    <div id="modalFinalizar" class="fixed inset-0 bg-black/80 hidden flex items-center justify-center z-50 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-green-500/30 rounded-xl w-full max-w-md p-6 shadow-2xl">
+            <h3 class="text-green-500 font-bold text-xl mb-4">Normalizar Serviço</h3>
+            <p class="text-slate-400 text-sm mb-4">Ativar linha <strong id="numFin" class="text-white">...</strong>?</p>
+            <input type="hidden" id="idFin">
+            <input type="hidden" id="tipoFin">
+            <textarea id="protoFin" class="w-full bg-slate-950 border border-slate-700 rounded p-3 text-white mb-6 h-24 focus:border-green-500 outline-none" placeholder="Protocolo de testes..."></textarea>
+            <div class="flex justify-end gap-3">
+                <button onclick="document.getElementById('modalFinalizar').classList.add('hidden')" class="text-slate-500 hover:text-white">Cancelar</button>
+                <button onclick="confirmarFinalizacao()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded font-bold">Concluir</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalHistorico" class="fixed inset-0 bg-black/80 hidden flex items-center justify-center z-50 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-600 rounded-xl w-full max-w-lg shadow-2xl h-[80vh] flex flex-col">
+            <div class="bg-slate-950 px-6 py-4 border-b border-slate-800 flex justify-between items-center shrink-0">
+                <h3 class="text-white font-bold">Prontuário Digital</h3>
+                <button onclick="document.getElementById('modalHistorico').classList.add('hidden')" class="text-slate-500 hover:text-white text-xl">×</button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-grow bg-slate-900" id="conteudoHistorico"></div>
+        </div>
+    </div>
+
     <script>
-        async function carregarFila() {
-            try {
-                const res = await fetch('/api/suporte/fila');
-                const lista = await res.json();
-                
-                const grid = document.getElementById('lista-cards');
-                document.getElementById('contador').innerText = lista.length;
-                grid.innerHTML = '';
-
-                if(lista.length === 0) {
-                    grid.innerHTML = `
-                        <div class="col-span-3 text-center py-16 text-slate-500 bg-slate-800/30 rounded-lg border border-dashed border-slate-700">
-                            <svg class="w-12 h-12 mx-auto text-slate-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            <p class="text-lg font-medium text-slate-400">Fila Limpa</p>
-                            <p class="text-sm">Nenhuma configuração pendente</p>
-                        </div>
-                    `;
-                    return;
-                }
-
-                lista.forEach(item => {
-                    const card = `
-                        <div class="bg-slate-800 rounded border border-slate-700 hover:border-cyan-700/50 transition-colors shadow-sm overflow-hidden group">
-                            <div class="p-5">
-                                <div class="flex justify-between items-start mb-4">
-                                    <span class="bg-amber-900/30 text-amber-500 border border-amber-900/50 text-[10px] px-2 py-1 rounded uppercase font-bold tracking-wider">Aguardando Config</span>
-                                    <span class="text-slate-500 text-xs font-mono">ID #${item.id}</span>
-                                </div>
-                                
-                                <h2 class="text-2xl font-mono text-white mb-2 tracking-tight">${item.numero}</h2>
-                                
-                                <div class="space-y-2 mb-6">
-                                    <p class="text-sm text-slate-400 flex items-center justify-between">
-                                        <span>Cliente IXC:</span>
-                                        <strong class="text-slate-200 font-mono">${item.ixc_cliente_id}</strong>
-                                    </p>
-                                    <p class="text-sm text-slate-400 flex items-center justify-between">
-                                        <span>Contrato:</span>
-                                        <strong class="text-slate-200 font-mono">${item.ixc_contrato_id || '-'}</strong>
-                                    </p>
-                                </div>
-                            </div>
-                            
-                            <div class="bg-slate-850 px-5 py-3 border-t border-slate-700 group-hover:bg-slate-800 transition-colors">
-                                <button onclick="abrirModal(${item.id}, '${item.numero}')" 
-                                    class="w-full bg-slate-700 hover:bg-cyan-700 text-slate-200 hover:text-white py-2 rounded text-sm font-medium transition-all flex justify-center items-center gap-2 border border-slate-600 hover:border-cyan-600">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                                    Configurar Linha
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                    grid.innerHTML += card;
-                });
-            } catch (erro) {
-                console.error(erro);
-            }
-        }
-
-        function abrirModal(id, num) {
-            document.getElementById('idAlvo').value = id;
-            document.getElementById('numAlvo').innerText = num;
-            document.getElementById('modalCheck').classList.remove('hidden');
-        }
-
-        function fecharModal() {
-            document.getElementById('modalCheck').classList.add('hidden');
-            document.getElementById('protocolo').value = '';
-        }
-
-        async function confirmar() {
-            const id = document.getElementById('idAlvo').value;
-            const protocolo = document.getElementById('protocolo').value;
-
-            if(!protocolo) return alert('Por favor, preencha o protocolo de finalização.');
-
-            try {
-                const res = await fetch('/api/suporte/finalizar', {
-                    method: 'PUT',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ id, protocolo })
-                });
-
-                if(res.ok) {
-                    fecharModal();
-                    carregarFila();
-                } else {
-                    alert('Erro ao processar solicitação.');
-                }
-            } catch (e) {
-                alert('Erro de conexão.');
-            }
-        }
         const token = localStorage.getItem('token_inet');
         if (!token) window.location.href = '/login.html';
-
         const usuario = JSON.parse(localStorage.getItem('usuario_inet') || '{}');
-        if(document.getElementById('nomeUsuario')) {
-            document.getElementById('nomeUsuario').innerText = usuario.nome || 'Técnico';
+        document.getElementById('nomeUsuario').innerText = usuario.nome;
+        function logout() { localStorage.removeItem('token_inet'); window.location.href = '/login.html'; }
+
+        // Variável global para cache
+        let listaGlobal = [];
+
+        async function carregarGeral() {
+            const termo = document.getElementById('campoBusca').value;
+            try {
+                const res = await fetch(`/api/suporte/geral?termo=${termo}`);
+                listaGlobal = await res.json();
+                atualizarKPIs(listaGlobal);
+                renderizar(listaGlobal);
+            } catch(e) { console.error(e); }
         }
 
-        function logout() {
-            localStorage.removeItem('token_inet');
-            localStorage.removeItem('usuario_inet');
-            window.location.href = '/login.html';
+        function atualizarKPIs(lista) {
+            // Conta quantos itens de cada tipo existem
+            const incidentes = lista.filter(i => i.status === 'manutencao').length;
+            const fila = lista.filter(i => i.status === 'aguardando_config').length;
+            const ativos = lista.filter(i => i.status === 'ativo').length;
+
+            // Atualiza os números no topo da tela com animação simples
+            document.getElementById('kpiManutencao').innerText = incidentes;
+            document.getElementById('kpiFila').innerText = fila;
+            document.getElementById('kpiAtivos').innerText = ativos;
         }
 
-        carregarFila();
-        setInterval(carregarFila, 5000);
+        function renderizar(lista) {
+            const grid = document.getElementById('lista-cards');
+            const filtroStatus = document.getElementById('filtroStatus').value;
+            grid.innerHTML = '';
+
+            // 1. Aplica o filtro do Dropdown
+            const listaFiltrada = lista.filter(item => {
+                if(filtroStatus === 'todos') return true;
+                return item.status === filtroStatus;
+            });
+
+            if(listaFiltrada.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center text-slate-500 py-10 bg-slate-800/50 rounded-lg border border-dashed border-slate-700">Nenhum registro encontrado com este filtro.</div>';
+                return;
+            }
+
+            listaFiltrada.forEach(item => {
+                let corBorda = 'border-slate-700';
+                let badge = `<span class="bg-slate-700 text-slate-400 px-2 py-1 rounded text-[10px] font-bold tracking-wider">DISPONÍVEL</span>`;
+                let botoes = '';
+
+                // Lógica de Botões (O "Reportar Problema" só aparece se estiver ATIVO)
+                if (item.status === 'aguardando_config') {
+                    corBorda = 'border-amber-500';
+                    badge = `<span class="bg-amber-900/40 text-amber-500 px-2 py-1 rounded text-[10px] font-bold border border-amber-500/20 animate-pulse">PENDENTE</span>`;
+                    botoes = `
+                    <button onclick="abrirFinalizar(${item.id}, '${item.numero}', 'ativacao')" class="w-full bg-amber-600 hover:bg-amber-500 text-white py-2.5 rounded font-bold text-xs shadow-lg transition-all flex justify-center items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        CONFIGURAR
+                    </button>`;
+                } 
+                else if (item.status === 'manutencao') {
+                    corBorda = 'border-red-600';
+                    badge = `<span class="bg-red-900/40 text-red-500 px-2 py-1 rounded text-[10px] font-bold border border-red-600/20">MANUTENÇÃO</span>`;
+                    botoes = `
+                    <button onclick="abrirFinalizar(${item.id}, '${item.numero}', 'conserto')" class="w-full bg-green-700 hover:bg-green-600 text-white py-2.5 rounded font-bold text-xs shadow-lg transition-all flex justify-center items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        RESOLVER
+                    </button>`;
+                }
+                else if (item.status === 'ativo') {
+                    corBorda = 'border-green-900';
+                    badge = `<span class="bg-green-900/30 text-green-400 px-2 py-1 rounded text-[10px] font-bold border border-green-900/50">ATIVO</span>`;
+                    botoes = `
+                    <button onclick="abrirProblema(${item.id}, '${item.numero}')" class="w-full border border-red-500/40 text-red-400 hover:bg-red-900/20 hover:border-red-500 py-2.5 rounded font-bold text-xs transition-all flex justify-center items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        REPORTAR PROBLEMA
+                    </button>`;
+                }
+
+                grid.innerHTML += `
+                    <div class="bg-slate-800 rounded-xl border-l-4 ${corBorda} shadow-lg p-5 hover:bg-slate-750 transition-all flex flex-col group relative overflow-hidden">
+                        <div class="flex justify-between items-start mb-3">
+                            ${badge}
+                            <button onclick="verHistorico(${item.id})" class="text-slate-500 hover:text-blue-400 text-xs flex items-center gap-1 transition-colors px-2 py-1 hover:bg-slate-700 rounded font-medium">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                Histórico
+                            </button>
+                        </div>
+                        <h3 class="text-2xl font-mono text-white font-bold mb-1 tracking-tight">${item.numero}</h3>
+                        <p class="text-xs text-slate-400 mb-5 flex items-center gap-1">
+                            ${item.cidade}
+                        </p>
+                        
+                        ${item.status !== 'disponivel' ? `
+                            <div class="bg-slate-900/60 p-3 rounded border border-slate-700/50 mb-5 text-xs space-y-1.5">
+                                <p class="flex justify-between"><span class="text-slate-500 font-bold uppercase">Cliente</span> <span class="text-slate-200 font-mono">${item.ixc_cliente_id}</span></p>
+                                <p class="flex justify-between"><span class="text-slate-500 font-bold uppercase">Contrato</span> <span class="text-slate-200 font-mono">${item.ixc_contrato_id || '-'}</span></p>
+                            </div>
+                        ` : '<div class="h-20"></div>'}
+
+                        <div class="mt-auto pt-2 border-t border-slate-700/50">
+                            ${botoes}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // --- LÓGICA DE AÇÃO ---
+        function abrirProblema(id, num) { document.getElementById('idProb').value = id; document.getElementById('numProb').innerText = num; document.getElementById('modalProblema').classList.remove('hidden'); }
+        async function confirmarProblema() { const id = document.getElementById('idProb').value; const motivo = document.getElementById('motivoProb').value; if(!motivo) return alert("Descreva o motivo!"); await fetch('/api/suporte/manutencao', { method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ id, acao: 'quebrar', motivo }) }); document.getElementById('modalProblema').classList.add('hidden'); document.getElementById('motivoProb').value = ''; carregarGeral(); }
+        function abrirFinalizar(id, num, tipo) { document.getElementById('idFin').value = id; document.getElementById('numFin').innerText = num; document.getElementById('tipoFin').value = tipo; document.getElementById('modalFinalizar').classList.remove('hidden'); }
+        async function confirmarFinalizacao() { const id = document.getElementById('idFin').value; const protocolo = document.getElementById('protoFin').value; const tipo = document.getElementById('tipoFin').value; if(!protocolo) return alert("Preencha o protocolo!"); const body = tipo === 'ativacao' ? { id, protocolo } : { id, acao: 'consertar', motivo: protocolo }; const url = tipo === 'ativacao' ? '/api/suporte/finalizar' : '/api/suporte/manutencao'; await fetch(url, { method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) }); document.getElementById('modalFinalizar').classList.add('hidden'); document.getElementById('protoFin').value = ''; carregarGeral(); }
+        async function verHistorico(id) { document.getElementById('modalHistorico').classList.remove('hidden'); const div = document.getElementById('conteudoHistorico'); div.innerHTML = '<div class="text-center text-slate-500 py-10">Carregando...</div>'; try { const res = await fetch(`/api/numeros/${id}/historico`); const logs = await res.json(); div.innerHTML = ''; if(logs.length === 0) { div.innerHTML = '<div class="text-center text-slate-500 py-10">Sem histórico.</div>'; return; } div.innerHTML = '<div class="relative border-l-2 border-slate-700 ml-3 space-y-6 pb-4"></div>'; const timeline = div.firstElementChild; logs.forEach(log => { let cor = 'text-blue-400'; let icone = 'I'; if(log.acao === 'venda') { cor = 'text-green-400'; icone = 'V'; } if(log.acao === 'ativacao') { cor = 'text-amber-400'; icone = 'A'; } if(log.acao === 'incidente') { cor = 'text-red-400'; icone = '!'; } if(log.acao === 'resolucao') { cor = 'text-green-500'; icone = 'R'; } const data = new Date(log.data_evento).toLocaleString('pt-BR'); timeline.innerHTML += `<div class="ml-8 relative"><span class="absolute -left-[41px] bg-slate-800 border-2 border-slate-700 rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold text-slate-400">${icone}</span><h4 class="font-bold ${cor} uppercase text-xs tracking-widest mb-1">${log.acao}</h4><div class="bg-slate-800 p-3 rounded border border-slate-700 text-sm text-slate-300">${log.detalhes}</div><span class="text-[10px] text-slate-500 mt-1 block font-mono">${data}</span></div>`; }); } catch (error) { div.innerHTML = 'Erro.'; } }
+
+        carregarGeral();
+        let timeout;
+        document.getElementById('campoBusca').addEventListener('input', () => { clearTimeout(timeout); timeout = setTimeout(carregarGeral, 500); });
+        
+        // Ativa o filtro quando mudar o select
+        document.getElementById('filtroStatus').addEventListener('change', () => {
+            renderizar(listaGlobal); // Re-renderiza usando a lista que já está na memória
+        });
     </script>
-    
 </body>
 </html>
