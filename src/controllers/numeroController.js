@@ -154,23 +154,25 @@ exports.buscarGeralSuporte = async (req, res) => {
 };
 
 exports.finalizarConfiguracao = async (req, res) => {
-  const { id, protocolo } = req.body;
+    // Recebendo os novos campos sip_usuario e sip_senha
+    const { id, protocolo, sip_usuario, sip_senha } = req.body;
+    
+    try {
+        await db.query(
+            'UPDATE numeros_voip SET status = "ativo", protocolo_ativacao = ?, sip_usuario = ?, sip_senha = ? WHERE id = ?',
+            [protocolo, sip_usuario, sip_senha, id]
+        );
 
-  try {
-    await db.query(
-      'UPDATE numeros_voip SET status = "ativo", protocolo_ativacao = ? WHERE id = ?',
-      [protocolo, id]
-    );
-
-    await db.query(
-      'INSERT INTO historico (numero_id, acao, detalhes) VALUES (?, ?, ?)',
-      [id, 'ativacao', `Ativado. Protocolo: ${protocolo}`]
-    );
-
-    res.json({ mensagem: 'Ativado!' });
-  } catch (error) {
-    res.status(500).json({ erro: error.message });
-  }
+        // O histórico agora fica mais completo
+        const log = `Ativado. Protocolo: ${protocolo} | SIP: ${sip_usuario}`;
+        
+        await db.query('INSERT INTO historico (numero_id, acao, detalhes) VALUES (?, ?, ?)', 
+            [id, 'ativacao', log]);
+        
+        res.json({ mensagem: 'Ativado com sucesso!' });
+    } catch (error) {
+        res.status(500).json({ erro: error.message });
+    }
 };
 
 exports.alternarManutencao = async (req, res) => {
