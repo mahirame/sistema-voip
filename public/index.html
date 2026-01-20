@@ -76,7 +76,16 @@
             <form id="formAdd" class="space-y-4">
                 <div>
                     <label class="text-xs font-bold text-slate-500 uppercase">Número</label>
-                    <input type="text" id="novoNumero" class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-green-500 outline-none mt-1" placeholder="Ex: (33) 3000-0000" required>
+                    <input
+                        type="text"
+                        id="novoNumero"
+                        class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-green-500 outline-none mt-1"
+                        placeholder="Ex: (33)3000-0000"
+                        required
+                        autocomplete="off"
+                        inputmode="numeric"
+                        maxlength="13"
+                    >
                 </div>
                 <div>
                     <label class="text-xs font-bold text-slate-500 uppercase">Cidade / POP</label>
@@ -112,6 +121,9 @@
         </div>
     </div>
 
+    <!-- utilitários compartilhados -->
+    <script src="/utils.js"></script>
+
     <script>
         const token = localStorage.getItem('token_inet');
         if (!token) window.location.href = '/login.html';
@@ -136,22 +148,38 @@
         function render(lista) {
             const grid = document.getElementById('lista-numeros');
             const busca = document.getElementById('filtro').value.toLowerCase();
+            const buscaDigits = onlyDigits(busca);
             const status = document.getElementById('filtroStatus').value;
             grid.innerHTML = '';
 
             const dados = lista.filter(n => {
-                const texto = n.numero.includes(busca) || n.cidade.toLowerCase().includes(busca) || (n.ixc_cliente_id && n.ixc_cliente_id.toString().includes(busca));
-                const st = status === 'todos' ? true : (status === 'disponivel' ? n.status === 'disponivel' : n.status !== 'disponivel');
+                const numeroDigits = onlyDigits(n.numero);
+                const cidade = (n.cidade || '').toLowerCase();
+
+                const texto =
+                    (buscaDigits ? numeroDigits.includes(buscaDigits) : false) ||
+                    formatFixedBR(n.numero).toLowerCase().includes(busca) ||
+                    cidade.includes(busca) ||
+                    (n.ixc_cliente_id && n.ixc_cliente_id.toString().includes(busca));
+
+                const st = status === 'todos'
+                    ? true
+                    : (status === 'disponivel'
+                        ? n.status === 'disponivel'
+                        : n.status !== 'disponivel');
+
                 return texto && st;
             });
 
-            if(!dados.length) {
+            if (!dados.length) {
                 grid.innerHTML = '<div class="col-span-full text-center text-slate-400 py-10 bg-slate-100 rounded-lg border border-dashed border-slate-300">Nenhum resultado encontrado.</div>';
                 return;
             }
 
             dados.forEach(n => {
                 const livre = n.status === 'disponivel';
+                const numeroExibicao = formatFixedBR(n.numero);
+
                 const card = `
                     <div class="bg-white rounded-xl shadow-sm border ${livre ? 'border-slate-200' : 'border-slate-200 bg-slate-50 opacity-90'} p-5 hover:shadow-md transition-all group relative">
                         <div class="flex justify-between items-start mb-4">
@@ -160,10 +188,11 @@
                             </span>
                             <span class="text-xs text-slate-400 font-medium">${n.cidade}</span>
                         </div>
-                        <h3 class="text-2xl font-mono font-bold text-slate-800 mb-6 tracking-tight">${n.numero}</h3>
+
+                        <h3 class="text-2xl font-mono font-bold text-slate-800 mb-6 tracking-tight">${numeroExibicao}</h3>
                         
                         ${livre ? `
-                            <button onclick="abrirVenda(${n.id}, '${n.numero}')" class="w-full py-2.5 rounded-lg border-2 border-[#4ade80] text-green-700 font-bold hover:bg-[#4ade80] hover:text-slate-900 transition-colors flex justify-center items-center gap-2 text-sm">
+                            <button onclick="abrirVenda(${n.id}, '${numeroExibicao}')" class="w-full py-2.5 rounded-lg border-2 border-[#4ade80] text-green-700 font-bold hover:bg-[#4ade80] hover:text-slate-900 transition-colors flex justify-center items-center gap-2 text-sm">
                                 Vender Número
                             </button>
                         ` : `
@@ -180,17 +209,27 @@
 
         document.getElementById('filtro').oninput = () => render(cache);
         document.getElementById('filtroStatus').onchange = () => render(cache);
-        
+
         document.getElementById('formAdd').onsubmit = async (e) => {
             e.preventDefault();
+
+            const digits = onlyDigits(document.getElementById('novoNumero').value).slice(0, 10);
+            if (digits.length !== 10) {
+                alert('Informe um telefone fixo válido com 10 dígitos (DDD + 8 dígitos).');
+                return;
+            }
+
             await fetch('/api/numeros', {
-                method:'POST', headers:{'Content-Type':'application/json'},
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    numero: document.getElementById('novoNumero').value,
+                    numero: digits,
                     cidade: document.getElementById('novaCidade').value
                 })
             });
+
             document.getElementById('modalAdd').classList.add('hidden');
+            document.getElementById('formAdd').reset();
             carregar();
         };
 
@@ -202,19 +241,25 @@
 
         document.getElementById('formVenda').onsubmit = async (e) => {
             e.preventDefault();
+
             await fetch('/api/numeros/vender', {
-                method:'PUT', headers:{'Content-Type':'application/json'},
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     id: document.getElementById('idVenda').value,
                     cliente_id: document.getElementById('ixcId').value,
                     contrato_id: document.getElementById('ixcContrato').value
                 })
             });
+
             document.getElementById('modalVenda').classList.add('hidden');
             carregar();
         };
 
         carregar();
+
+        // aplica máscara fixa no input de cadastro
+        applyFixedMask(document.getElementById('novoNumero'));
     </script>
 </body>
 </html>
