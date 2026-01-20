@@ -63,3 +63,45 @@ exports.venderNumero = async (req, res) => {
         res.status(500).json({ erro: error.message });
     }
 };
+
+// 4. SUPORTE: Listar apenas o que precisa ser configurado
+exports.listarFilaSuporte = async (req, res) => {
+    try {
+        const sql = `
+            SELECT * FROM numeros_voip 
+            WHERE status = 'aguardando_config' 
+            ORDER BY data_venda ASC
+        `;
+        const [rows] = await db.query(sql);
+        res.json(rows);
+    } catch (error) {
+        res.status(500).json({ erro: error.message });
+    }
+};
+
+// 5. SUPORTE: Finalizar Configuração
+exports.finalizarConfiguracao = async (req, res) => {
+    const { id, protocolo, tecnico_id } = req.body; // Vamos pedir o protocolo de teste
+
+    if (!id || !protocolo) {
+        return res.status(400).json({ erro: 'Informe o ID e o Protocolo de Teste!' });
+    }
+
+    try {
+        const sql = `
+            UPDATE numeros_voip 
+            SET status = 'configurado', 
+                protocolo_teste = ?, 
+                tecnico_id = ?,
+                data_ativacao = NOW()
+            WHERE id = ?
+        `;
+        
+        // tecnico_id padrão 1 (Admin) se não vier nada, só pra testar
+        await db.query(sql, [protocolo, tecnico_id || 1, id]);
+        
+        res.json({ mensagem: 'Linha ativada com sucesso!' });
+    } catch (error) {
+        res.status(500).json({ erro: error.message });
+    }
+};
