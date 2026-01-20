@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SGP - Painel Técnico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-slate-900 min-h-screen text-slate-100">
+
+    <nav class="bg-slate-950 shadow-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <svg class="w-6 h-6 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <span class="font-bold text-xl tracking-tight">INET <span class="font-light text-slate-500">| Tech Support</span></span>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="text-xs font-mono text-slate-400">v1.0.5</span>
+                <div class="px-3 py-1 bg-slate-800 rounded border border-slate-700 text-xs text-cyan-400 font-medium">
+                    TÉCNICO N1
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        <header class="mb-8 flex justify-between items-end border-b border-slate-800 pb-4">
+            <div>
+                <h1 class="text-2xl font-semibold text-white">Fila de Configuração</h1>
+                <p class="text-slate-400 text-sm mt-1">Gerenciamento de ativações VOIP pendentes.</p>
+            </div>
+            <div class="bg-slate-800 px-4 py-2 rounded-md border border-slate-700">
+                <span class="text-slate-400 text-xs uppercase tracking-wider font-bold">Pendentes</span>
+                <span id="contador" class="ml-2 text-white font-mono font-bold">0</span>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="lista-cards">
+            <div class="col-span-3 text-center py-12 text-slate-500 bg-slate-800/50 rounded-lg border border-dashed border-slate-700">
+                Carregando dados...
+            </div>
+        </div>
+    </main>
+
+    <div id="modalCheck" class="fixed inset-0 bg-black/70 hidden flex items-center justify-center backdrop-blur-sm z-50">
+        <div class="bg-slate-900 border border-slate-700 p-0 rounded-lg w-full max-w-lg shadow-2xl overflow-hidden">
+            <div class="bg-slate-950 px-6 py-4 border-b border-slate-800 flex justify-between items-center">
+                <h3 class="text-lg font-medium text-white">Finalizar Configuração</h3>
+                <button onclick="fecharModal()" class="text-slate-500 hover:text-white transition-colors">✕</button>
+            </div>
+            
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6 bg-slate-800 p-3 rounded border border-slate-700">
+                    <span class="text-slate-400 text-xs uppercase font-bold">Linha Alvo</span>
+                    <span id="numAlvo" class="text-cyan-400 font-mono text-lg font-bold">...</span>
+                </div>
+                
+                <input type="hidden" id="idAlvo">
+                
+                <div class="mb-6">
+                    <label class="block text-xs font-medium text-slate-300 mb-2 uppercase tracking-wide">Protocolo de Finalização</label>
+                    <textarea id="protocolo" 
+                        class="w-full bg-slate-950 border border-slate-700 rounded-md p-3 text-slate-300 text-sm h-32 focus:ring-1 focus:ring-cyan-500 focus:border-cyan-500 outline-none resize-none transition-all" 
+                        placeholder="Ex: Realizados os testes. Cliente ciente do pleno funcionamento.&#10;&#10;Protocolo de testes: INET123456789"></textarea>
+                    <p class="text-xs text-slate-500 mt-2 text-right">Este registro ficará salvo no histórico da linha.</p>
+                </div>
+                
+                <div class="flex justify-end gap-3 pt-4 border-t border-slate-800">
+                    <button onclick="fecharModal()" class="px-4 py-2 text-sm text-slate-400 hover:text-white transition-colors font-medium">Cancelar</button>
+                    <button onclick="confirmar()" class="bg-cyan-700 hover:bg-cyan-600 text-white px-6 py-2 rounded text-sm font-medium shadow-lg shadow-cyan-900/20 transition-all flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        Concluir Configuração
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function carregarFila() {
+            try {
+                const res = await fetch('/api/suporte/fila');
+                const lista = await res.json();
+                
+                const grid = document.getElementById('lista-cards');
+                document.getElementById('contador').innerText = lista.length;
+                grid.innerHTML = '';
+
+                if(lista.length === 0) {
+                    grid.innerHTML = `
+                        <div class="col-span-3 text-center py-16 text-slate-500 bg-slate-800/30 rounded-lg border border-dashed border-slate-700">
+                            <svg class="w-12 h-12 mx-auto text-slate-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <p class="text-lg font-medium text-slate-400">Fila Limpa</p>
+                            <p class="text-sm">Nenhuma configuração pendente</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                lista.forEach(item => {
+                    const card = `
+                        <div class="bg-slate-800 rounded border border-slate-700 hover:border-cyan-700/50 transition-colors shadow-sm overflow-hidden group">
+                            <div class="p-5">
+                                <div class="flex justify-between items-start mb-4">
+                                    <span class="bg-amber-900/30 text-amber-500 border border-amber-900/50 text-[10px] px-2 py-1 rounded uppercase font-bold tracking-wider">Aguardando Config</span>
+                                    <span class="text-slate-500 text-xs font-mono">ID #${item.id}</span>
+                                </div>
+                                
+                                <h2 class="text-2xl font-mono text-white mb-2 tracking-tight">${item.numero}</h2>
+                                
+                                <div class="space-y-2 mb-6">
+                                    <p class="text-sm text-slate-400 flex items-center justify-between">
+                                        <span>Cliente IXC:</span>
+                                        <strong class="text-slate-200 font-mono">${item.ixc_cliente_id}</strong>
+                                    </p>
+                                    <p class="text-sm text-slate-400 flex items-center justify-between">
+                                        <span>Contrato:</span>
+                                        <strong class="text-slate-200 font-mono">${item.ixc_contrato_id || '-'}</strong>
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-slate-850 px-5 py-3 border-t border-slate-700 group-hover:bg-slate-800 transition-colors">
+                                <button onclick="abrirModal(${item.id}, '${item.numero}')" 
+                                    class="w-full bg-slate-700 hover:bg-cyan-700 text-slate-200 hover:text-white py-2 rounded text-sm font-medium transition-all flex justify-center items-center gap-2 border border-slate-600 hover:border-cyan-600">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                    Configurar Linha
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    grid.innerHTML += card;
+                });
+            } catch (erro) {
+                console.error(erro);
+            }
+        }
+
+        function abrirModal(id, num) {
+            document.getElementById('idAlvo').value = id;
+            document.getElementById('numAlvo').innerText = num;
+            document.getElementById('modalCheck').classList.remove('hidden');
+        }
+
+        function fecharModal() {
+            document.getElementById('modalCheck').classList.add('hidden');
+            document.getElementById('protocolo').value = '';
+        }
+
+        async function confirmar() {
+            const id = document.getElementById('idAlvo').value;
+            const protocolo = document.getElementById('protocolo').value;
+
+            if(!protocolo) return alert('Por favor, preencha o protocolo de finalização.');
+
+            try {
+                const res = await fetch('/api/suporte/finalizar', {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ id, protocolo })
+                });
+
+                if(res.ok) {
+                    fecharModal();
+                    carregarFila();
+                } else {
+                    alert('Erro ao processar solicitação.');
+                }
+            } catch (e) {
+                alert('Erro de conexão.');
+            }
+        }
+
+        carregarFila();
+        setInterval(carregarFila, 5000);
+    </script>
+</body>
+</html>
